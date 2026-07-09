@@ -27,7 +27,29 @@ const { askText } = require('./src/services/ai.service');
 const app = express();
 
 // 4) Global middleware — code that runs on EVERY request, before our routes
-app.use(cors());              // allow cross-origin requests (React runs on :5173, API on :5000)
+// CORS: in production the React site is served from a DIFFERENT domain (e.g.
+// Vercel) than this API (e.g. Render). We allow the frontend's origin from the
+// CLIENT_URL env var, plus localhost for local dev. If CLIENT_URL is not set,
+// we fall back to allowing all origins (fine for a personal/demo project).
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:4173', // vite preview
+];
+if (process.env.CLIENT_URL) {
+  // Support a comma-separated list, e.g. "https://a.vercel.app,https://b.vercel.app"
+  process.env.CLIENT_URL.split(',').forEach((o) => allowedOrigins.push(o.trim()));
+}
+app.use(
+  cors({
+    origin(origin, cb) {
+      // Allow non-browser tools (no origin) and any explicitly allowed origin.
+      if (!origin || allowedOrigins.includes(origin) || !process.env.CLIENT_URL) {
+        return cb(null, true);
+      }
+      return cb(new Error(`CORS: origin ${origin} not allowed`));
+    },
+  })
+);
 app.use(express.json());      // automatically parse JSON request bodies into req.body
 
 // 5) A simple "health check" route.

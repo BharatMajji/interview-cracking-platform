@@ -15,6 +15,17 @@
 
 const TOKEN_KEY = 'ia_token' // localStorage key
 
+// In DEVELOPMENT we leave this empty and rely on Vite's proxy ("/api" ->
+// localhost:5000). In PRODUCTION we set VITE_API_URL to the deployed backend
+// URL (e.g. https://your-api.onrender.com) so the built site knows where the
+// API lives. Trailing slash is trimmed so "BASE + /api/..." is always clean.
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
+// Turn a relative path like "/api/resume/ats" into a full URL when a base is set.
+function url(path) {
+  return API_BASE + path
+}
+
 // --- token helpers (used by AuthContext) ---
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY)
@@ -33,7 +44,7 @@ function authHeaders() {
 // Send a JSON POST and return the parsed JSON response.
 // Throws an Error (with the backend's message) if the response is not OK.
 export async function postJSON(path, body) {
-  const res = await fetch(path, {
+  const res = await fetch(url(path), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify(body),
@@ -45,7 +56,7 @@ export async function postJSON(path, body) {
 // Used for resume upload. We do NOT set Content-Type — the browser sets the
 // correct multipart boundary automatically when you pass a FormData object.
 export async function postForm(path, formData) {
-  const res = await fetch(path, {
+  const res = await fetch(url(path), {
     method: 'POST',
     headers: { ...authHeaders() }, // no Content-Type here on purpose
     body: formData,
@@ -55,7 +66,7 @@ export async function postForm(path, formData) {
 
 // Simple GET returning parsed JSON.
 export async function getJSON(path) {
-  const res = await fetch(path, { headers: { ...authHeaders() } })
+  const res = await fetch(url(path), { headers: { ...authHeaders() } })
   return handle(res)
 }
 
