@@ -1,0 +1,38 @@
+John Doe
+Software Engineer
+Email: john.doe@example.com | Phone: +1-555-0100 | Location: Bangalore, India
+LinkedIn: linkedin.com/in/johndoe | GitHub: github.com/johndoe
+
+SUMMARY
+Results-driven software engineer with 3 years of experience building scalable
+web applications using Node.js, Express, React, and PostgreSQL. Passionate about
+clean code, REST API design, and solving real-world problems.
+
+SKILLS
+Languages: JavaScript, TypeScript, Python, SQL
+Backend: Node.js, Express.js, REST APIs, Prisma ORM
+Frontend: React, HTML5, CSS3, Redux
+Databases: PostgreSQL, MongoDB, Redis
+Tools: Git, Docker, Postman, VS Code, Linux
+
+EXPERIENCE
+Software Engineer — TechCorp Solutions (2022 - Present)
+- Built a microservice handling 10k+ requests/day using Node.js and Express.
+- Designed normalized PostgreSQL schemas and optimized queries, cutting latency 40%.
+- Integrated third-party APIs and implemented JWT-based authentication.
+
+Junior Developer — StartupXYZ (2021 - 2022)
+- Developed React components for a customer dashboard used by 500+ clients.
+- Wrote unit and integration tests, improving code coverage from 45% to 80%.
+
+PROJECTS
+Interview Cracking Platform — AI tool that generates mock interview questions
+from a resume, scores ATS-friendliness, and matches resumes to job descriptions.
+Tech: Node.js, Express, Prisma, PostgreSQL, Google Gemini, React.
+
+EDUCATION
+B.Tech in Computer Science — XYZ Institute of Technology (2017 - 2021), CGPA 8.5
+
+CERTIFICATIONS
+- AWS Certified Cloud Practitioner
+- MongoDB Associate Developer

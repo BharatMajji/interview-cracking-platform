@@ -1,0 +1,3 @@
+/* src/components/ScoreRing.css */
+.score-ring { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.score-ring-label { font-size: 13px; font-weight: 600; }

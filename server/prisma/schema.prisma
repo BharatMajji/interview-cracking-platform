@@ -1,0 +1,157 @@
+// ============================================================================
+//  Prisma schema — the "blueprint" of our PostgreSQL database.
+//  Run `npx prisma db push` to create these tables in Supabase.
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Supabase gives TWO connection strings:
+//   - DATABASE_URL : pooled (port 6543) — used by the running app
+//   - DIRECT_URL   : direct (port 5432) — used by Prisma for migrations / db push
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ----------------------------------------------------------------------------
+//  USER — the person using the platform.
+//  One user can have many resumes  → 1-to-many relationship.
+// ----------------------------------------------------------------------------
+model User {
+  id           String   @id @default(uuid())   // primary key (UUID, not guessable)
+  email        String   @unique                // no two users share an email
+  name         String?                         // "?" means optional (nullable)
+  passwordHash String                          // bcrypt hash — NEVER store the raw password
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt             // auto-updates on every change
+
+  resumes   Resume[]                        // back-relation: this user's resumes
+}
+
+// ----------------------------------------------------------------------------
+//  RESUME — an uploaded resume + its extracted text.
+//  It is the CENTER of our data model: everything links back to a resume.
+// ----------------------------------------------------------------------------
+model Resume {
+  id        String   @id @default(uuid())
+  userId    String                          // foreign key -> User.id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  fileName  String
+  fileType  String                          // "pdf" | "docx" | "txt"
+  content   String   @db.Text               // the full extracted plain text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // A resume can be used by many features → three separate 1-to-many links
+  atsReports AtsReport[]
+  jobMatches JobMatch[]
+  interviews Interview[]
+
+  @@index([userId])                         // speeds up "find all resumes for a user"
+}
+
+// ----------------------------------------------------------------------------
+//  ATS REPORT — result of Feature 2 (ATS friendliness score).
+//  Kept in its OWN table so a resume can be re-scored over time (history).
+// ----------------------------------------------------------------------------
+model AtsReport {
+  id        String   @id @default(uuid())
+  resumeId  String
+  resume    Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  score     Int                             // 0–100
+  breakdown Json                            // e.g. { "formatting": 20, "keywords": 15, ... }
+  tips      Json                            // e.g. ["Add a Skills section", "Use standard headings"]
+  createdAt DateTime @default(now())
+
+  @@index([resumeId])
+}
+
+// ----------------------------------------------------------------------------
+//  JOB MATCH — result of Feature 3 (resume vs job description).
+// ----------------------------------------------------------------------------
+model JobMatch {
+  id             String   @id @default(uuid())
+  resumeId       String
+  resume         Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  jobTitle       String?
+  jobDescription String   @db.Text
+  matchScore     Int                        // 0–100
+  matchedSkills  Json                       // skills the resume HAS
+  missingSkills  Json                       // skills the JD wants but resume LACKS
+  verdict        String                     // e.g. "Strong match", "Needs improvement"
+  suggestions    Json
+  createdAt      DateTime @default(now())
+
+  @@index([resumeId])
+}
+
+// ----------------------------------------------------------------------------
+//  INTERVIEW — one mock-interview session (Feature 1).
+//  Has many questions, and exactly ONE scorecard → shows both 1-to-many & 1-to-1.
+// ----------------------------------------------------------------------------
+model Interview {
+  id        String          @id @default(uuid())
+  resumeId  String
+  resume    Resume          @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  status    InterviewStatus @default(IN_PROGRESS)  // enum, not a raw string
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  questions Question[]                       // 1-to-many
+  scorecard Scorecard?                       // 1-to-1 (optional until interview ends)
+
+  @@index([resumeId])
+}
+
+// ----------------------------------------------------------------------------
+//  QUESTION — a single AI-generated question + the user's answer.
+//  (Answer is stored here as a nullable field; a separate Answer table would be
+//   over-engineering for a single-user practice session.)
+// ----------------------------------------------------------------------------
+model Question {
+  id          String    @id @default(uuid())
+  interviewId String
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  order       Int                            // question number: 1, 2, 3...
+  category    String                         // "technical" | "behavioral" | "project"
+  text        String    @db.Text             // the question itself
+  answer      String?   @db.Text             // user's answer (null until answered)
+  answeredAt  DateTime?
+
+  @@index([interviewId])
+}
+
+// ----------------------------------------------------------------------------
+//  SCORECARD — final report after an interview (Feature 4).
+//  @unique on interviewId ENFORCES the 1-to-1 relationship at the DB level.
+// ----------------------------------------------------------------------------
+model Scorecard {
+  id           String    @id @default(uuid())
+  interviewId  String    @unique             // one scorecard per interview
+  interview    Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  overallScore Int                           // 0–100
+  strengths    Json                          // ["Clear communication", ...]
+  weaknesses   Json                          // ["Weak on system design", ...]
+  improvements Json                          // ["Practice DSA daily", ...]
+  resources    Json                          // [{ "title": "...", "url": "..." }]
+  motivation   String    @db.Text            // encouraging message
+  createdAt    DateTime  @default(now())
+}
+
+// ----------------------------------------------------------------------------
+//  ENUM — a fixed set of allowed values (better than free-text strings).
+// ----------------------------------------------------------------------------
+enum InterviewStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}

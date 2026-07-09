@@ -1,0 +1,41 @@
+/* src/pages/Upload.css — styles specific to the Upload page. */
+
+.upload {
+  padding: 40px 20px 60px;
+  max-width: 720px;
+}
+
+.page-head { margin-bottom: 24px; }
+.page-head h1 { font-size: 30px; margin-bottom: 8px; }
+
+/* Drop zone */
+.dropzone {
+  text-align: center;
+  cursor: pointer;
+  border-style: dashed;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  padding: 44px 24px;
+}
+.dropzone:hover { border-color: var(--primary); }
+.dropzone-active {
+  border-color: var(--primary);
+  background: rgba(99, 102, 241, 0.08);
+}
+.dropzone-icon { font-size: 34px; margin-bottom: 10px; }
+.dropzone-title { font-size: 17px; font-weight: 600; }
+.dropzone-hint { font-size: 13px; margin-top: 4px; }
+
+.upload-actions { margin-top: 20px; }
+
+/* Success card bits */
+.result-meta {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px;
+}
+.preview {
+  white-space: pre-wrap; word-break: break-word;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px; margin-top: 6px;
+  font-size: 13px; color: var(--text-dim);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  max-height: 180px; overflow: auto;
+}

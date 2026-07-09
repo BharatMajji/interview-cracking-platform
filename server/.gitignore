@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables (secrets — never commit!)
+.env
+
+# Prisma / uploads (used in later steps)
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor junk
+.DS_Store
+Thumbs.db

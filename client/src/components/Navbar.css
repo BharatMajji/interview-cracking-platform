@@ -1,0 +1,71 @@
+/* Navbar styles */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Give the navbar more room than the default 960px container so all the
+   items (brand + links + user area) fit on one line comfortably. */
+.nav .nav-inner {
+  max-width: 1200px;
+  display: flex; align-items: center; gap: 24px;
+  height: 60px;
+}
+
+.brand {
+  font-size: 19px; font-weight: 800; color: var(--text);
+  display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap; flex-shrink: 0;
+}
+.brand:hover { text-decoration: none; }
+.brand span { color: var(--primary); }
+
+/* Center cluster of page links. flex:1 lets it take the middle space. */
+.nav-links {
+  display: flex; align-items: center; gap: 2px;
+  flex: 1; min-width: 0;
+}
+.nav-link {
+  color: var(--text-dim);
+  padding: 8px 14px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; line-height: 1;
+  white-space: nowrap;               /* never break a label onto 2 lines */
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.nav-link:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+.nav-link.active { color: white; background: var(--primary); }
+
+/* Right-hand cluster: resume chip + user chip + logout / auth buttons */
+.nav-right {
+  display: flex; align-items: center; gap: 10px;
+  margin-left: auto; flex-shrink: 0;
+}
+.nav-right .chip {
+  font-size: 13px; padding: 6px 12px; border-radius: 999px; line-height: 1;
+  background: var(--surface-2); border: 1px solid var(--border);
+  max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.chip-dim { color: var(--text-dim); }
+.user-chip { color: var(--text); }
+.btn-sm { padding: 8px 14px; font-size: 13px; white-space: nowrap; }
+.btn-sm:hover { text-decoration: none; }
+
+/* Tablet: hide the resume chip to save space (still shown on the pages). */
+@media (max-width: 1024px) {
+  .nav-right .chip:not(.user-chip) { display: none; }
+}
+
+/* Mobile: let the links scroll horizontally under the brand/user row. */
+@media (max-width: 760px) {
+  .nav .nav-inner { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; gap: 12px; }
+  .nav-links {
+    order: 3; width: 100%;
+    overflow-x: auto; gap: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-links::-webkit-scrollbar { height: 0; }
+  .nav-right { margin-left: auto; }
+  .user-chip { max-width: 130px; }
+}
